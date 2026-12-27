@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevWeb Studio Game – Développeur Web & Créateur de Jeux HTML5</title>
+  <meta name="description" content="Je crée des sites web modernes, rapides et responsives ainsi que des jeux HTML5 sur mesure, entièrement codés à la main." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    /* ── RESET & BASE ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:       #0A0B14;
+      --bg2:      #111827;
+      --bg3:      #1a2035;
+      --cyan:     #00E5FF;
+      --violet:   #8B5CF6;
+      --white:    #F0F4FF;
+      --muted:    #7B8DAE;
+      --green:    #22c55e;
+      --blue:     #3b82f6;
+      --red:      #ef4444;
+      --gold:     #f59e0b;
+      --radius:   12px;
+      --font-display: 'Orbitron', sans-serif;
+      --font-body:    'Inter', sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; }
+    ::selection { background: var(--cyan); color: var(--bg); }
+
+    /* ── THÈME NOËL DISCRET ── */
+    .xmas-lights {
+      position: fixed; top: 64px; left: 0; right: 0; z-index: 90;
+      display: flex; justify-content: space-around; padding: 0 2vw;
+      pointer-events: none;
+    }
+    .xmas-bulb {
+      width: 9px; height: 13px; border-radius: 50%;
+      position: relative; top: -4px;
+      animation: bulbPulse 2.2s infinite ease-in-out;
+    }
+    .xmas-bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+    .xmas-bulb:nth-child(4n+2) { background: #22c55e; box-shadow: 0 0 10px #22c55e; animation-delay: .4s; }
+    .xmas-bulb:nth-child(4n+3) { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; animation-delay: .8s; }
+    .xmas-bulb:nth-child(4n)   { background: #00E5FF; box-shadow: 0 0 10px #00E5FF; animation-delay: 1.2s; }
+    @keyframes bulbPulse {
+      0%, 100% { opacity: 0.55; transform: scale(0.95); }
+      50%      { opacity: 1;    transform: scale(1.12); }
+    }
+    #snow-canvas {
+      position: fixed; inset: 0; z-index: 80;
+      pointer-events: none; opacity: 0.55;
+    }
+    body.no-snow #snow-canvas, body.no-snow .xmas-lights { display: none; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 3px; }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5vw;
+      height: 64px;
+      background: rgba(10,11,20,0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(245,158,11,0.22);
+      transition: background 0.3s;
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--cyan);
+    }
+    .nav-logo span { color: var(--violet); }
+    .nav-links { display: flex; gap: 1.2rem; align-items: center; list-style: none; }
+    .nav-links a {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 0.2s;
+      white-space: nowrap;
+    }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-cta {
+      padding: 0.42rem 0.9rem;
+      background: transparent;
+      border: 1px solid var(--cyan);
+      border-radius: 6px;
+      color: var(--cyan) !important;
+      font-size: 0.78rem !important;
+      font-weight: 600 !important;
+      transition: background 0.2s, color 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--cyan); color: var(--bg) !important; }
+    .nav-games {
+      border-color: var(--gold) !important;
+      color: var(--gold) !important;
+      background: rgba(245,158,11,0.08) !important;
+    }
+    .nav-games:hover { background: var(--gold) !important; color: var(--bg) !important; }
+    .snow-toggle {
+      padding: 0.35rem 0.65rem; border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: var(--bg3); color: var(--white);
+      font-size: 0.78rem; cursor: pointer;
+    }
+
+    /* hamburger */
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--cyan); transition: all 0.3s; border-radius: 2px; }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 108px 5vw 60px;
+      overflow: hidden;
+    }
+    #canvas-bg {
+      position: absolute; inset: 0;
+      opacity: 0.18;
+      pointer-events: none;
+    }
+    .hero-glow {
+      position: absolute;
+      width: 640px; height: 640px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245,158,11,0.14) 0%, rgba(139,92,246,0.18) 45%, transparent 72%);
+      top: 50%; left: 50%; transform: translate(-50%,-50%);
+      pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 800px; }
+    .hero-badge {
+      display: inline-block;
+      padding: 0.35rem 1rem;
+      border: 1px solid rgba(245,158,11,0.45);
+      border-radius: 100px;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.8rem;
+      background: rgba(245,158,11,0.08);
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5.5vw, 3.8rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      margin-bottom: 1.4rem;
+    }
+    .hero-title .accent-cyan { color: var(--cyan); }
+    .hero-title .accent-violet { color: var(--violet); }
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 2.4rem;
+    }
+    .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 0.8rem 1.8rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 2px solid transparent;
+    }
+    .btn-gold {
+      background: var(--gold);
+      color: var(--bg);
+    }
+    .btn-gold:hover { background: transparent; border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+    .btn-primary {
+      background: var(--cyan);
+      color: var(--bg);
+    }
+    .btn-primary:hover { background: transparent; border-color: var(--cyan); color: var(--cyan); transform: translateY(-2px); }
+    .btn-secondary {
+      background: transparent;
+      border-color: rgba(139,92,246,0.6);
+      color: var(--violet);
+    }
+    .btn-secondary:hover { background: var(--violet); color: #fff; transform: translateY(-2px); }
+    .hero-scroll {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+      color: var(--muted); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+      animation: bounce 2s infinite;
+    }
+    .hero-scroll::after {
+      content: '';
+      display: block; width: 1px; height: 40px;
+      background: linear-gradient(to bottom, var(--muted), transparent);
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateX(-50%) translateY(0); }
+      50%      { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* ── SECTIONS ── */
+    section { padding: 100px 5vw; }
+    .section-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 0.8rem;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 1.2rem;
+    }
+    .section-lead {
+      color: var(--muted);
+      max-width: 560px;
+      margin-bottom: 3rem;
+      font-size: 1.02rem;
+    }
+
+    /* ── ABOUT ── */
+    #about { background: var(--bg2); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      max-width: 1100px; margin: 0 auto;
+    }
+    .about-code-block {
+      background: var(--bg3);
+      border: 1px solid rgba(0,229,255,0.12);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.82rem;
+      line-height: 2;
+      color: var(--muted);
+    }
+    .about-code-block .kw  { color: var(--violet); }
+    .about-code-block .fn  { color: var(--cyan); }
+    .about-code-block .str { color: var(--green); }
+    .about-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
+    .tag {
+      padding: 0.3rem 0.8rem;
+      background: rgba(139,92,246,0.12);
+      border: 1px solid rgba(139,92,246,0.25);
+      border-radius: 100px;
+      font-size: 0.78rem;
+      color: var(--violet);
+    }
+    .about-stats { display: flex; gap: 2rem; margin-top: 2.5rem; flex-wrap: wrap; }
+    .stat-number { font-family: var(--font-display); font-size: 2rem; font-weight: 700; color: var(--cyan); }
+    .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 0.1rem; }
+
+    /* ── OFFERS ── */
+    #offres { background: var(--bg); }
+    .offers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      max-width: 1200px; margin: 0 auto;
+    }
+    .offer-card {
+      background: var(--bg2);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 2rem 1.8rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    }
+    .offer-card:hover { transform: translateY(-6px); border-color: var(--accent-color, var(--cyan)); box-shadow: 0 0 32px rgba(0,229,255,0.12); }
+    .offer-badge {
+      display: inline-block; padding: 0.25rem 0.7rem; border-radius: 4px;
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      margin-bottom: 1.2rem; background: var(--accent-color, var(--cyan)); color: var(--bg);
+    }
+    .offer-name { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .offer-price { font-family: var(--font-display); font-size: 2rem; font-weight: 900; color: var(--accent-color, var(--cyan)); margin-bottom: 0.3rem; }
+    .offer-price span { font-size: 1rem; font-weight: 400; color: var(--muted); }
+    .offer-delay { font-size: 0.78rem; color: var(--muted); margin-bottom: 1.4rem; }
+    .offer-features { list-style: none; margin-bottom: 1.8rem; display: flex; flex-direction: column; gap: 0.55rem; }
+    .offer-features li { font-size: 0.88rem; color: var(--muted); }
+    .offer-features li::before { content: '✔ '; color: var(--accent-color, var(--cyan)); font-size: 0.75rem; }
+    .offer-ideal { font-size: 0.78rem; color: var(--muted); border-top: 1px solid rgba(255,255,255,0.06); padding-top: 1rem; }
+    .offer-btn {
+      display: block; width: 100%; text-align: center; padding: 0.7rem; border-radius: 8px;
+      font-weight: 600; font-size: 0.88rem; margin-bottom: 1rem;
+      border: 1.5px solid var(--accent-color, var(--cyan)); color: var(--accent-color, var(--cyan));
+      background: transparent; transition: all 0.2s;
+    }
+    .offer-btn:hover { background: var(--accent-color, var(--cyan)); color: var(--bg); }
+
+    /* ── OPTIONS & PROCESS & CONTACT & FOOTER ── */
+    #options, #contact { background: var(--bg2); }
+    #process { background: var(--bg); }
+    .options-wrap { max-width: 800px; margin: 0 auto; }
+    .options-list { border: 1px solid rgba(255,255,255,0.06); border-radius: var(--radius); overflow: hidden; }
+    .option-row {
+      display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 1rem;
+      padding: 1.1rem 1.5rem; background: var(--bg3); border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .option-price { font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; color: var(--cyan); white-space: nowrap; }
+    .option-delay { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+    .process-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; max-width: 1000px; margin: 0 auto; }
+    .process-step { text-align: center; padding: 2rem 1.5rem; background: var(--bg2); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; }
+    .process-icon { width: 56px; height: 56px; margin: 0 auto 1rem; background: rgba(0,229,255,0.08); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+    .process-num { font-family: var(--font-display); font-size: 0.65rem; font-weight: 700; color: var(--cyan); letter-spacing: 0.15em; margin-bottom: 0.5rem; }
+    .process-title { font-family: var(--font-display); font-size: 0.9rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .process-desc { font-size: 0.82rem; color: var(--muted); }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 4rem; max-width: 1000px; margin: 0 auto; }
+    .contact-info-item { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.8rem; }
+    .contact-icon { width: 44px; height: 44px; background: rgba(0,229,255,0.08); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .contact-info-title { font-size: 0.82rem; color: var(--muted); }
+    .contact-info-val { font-weight: 500; font-size: 0.95rem; }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.4rem; }
+    .form-control { width: 100%; padding: 0.75rem 1rem; background: var(--bg3); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: var(--white); font-family: var(--font-body); font-size: 0.9rem; outline: none; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-submit { width: 100%; padding: 0.85rem; background: var(--cyan); color: var(--bg); border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+    #form-msg { display: none; margin-top: 1rem; padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.88rem; }
+    #form-msg.success { background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.3); color: var(--green); }
+    #form-msg.error   { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: var(--red); }
+    footer { background: var(--bg); border-top: 1px solid rgba(255,255,255,0.05); padding: 2.5rem 5vw; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .footer-logo { font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; color: var(--cyan); }
+    .footer-logo span { color: var(--violet); }
+    .footer-copy { font-size: 0.78rem; color: var(--muted); }
+    .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; flex-direction: column; position: fixed; top: 64px; left: 0; right: 0; background: rgba(10,11,20,0.97); padding: 2rem; gap: 1.2rem; }
+      .nav-links.open { display: flex; }
+      .hamburger { display: flex; }
+      .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      #canvas-bg, #snow-canvas { display: none; }
+    }
+  </style>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2701555917944188"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+
+<canvas id="snow-canvas" aria-hidden="true"></canvas>
+<div class="xmas-lights" aria-hidden="true">
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">Dev<span>Web</span>Studio Game 🎄</div>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#about">À propos</a></li>
+    <li><a href="#offres">Offres</a></li>
+    <li><a href="#options">Options</a></li>
+    <li><a href="#process">Processus</a></li>
+    <li><a href="mygame.html" class="nav-cta nav-games">🎮 Mes jeux</a></li>
+    <li><a href="portfolio.html" class="nav-cta" style="border-color:var(--violet);color:var(--violet);">Portfolio</a></li>
+    <li><a href="#contact" class="nav-cta">Devis gratuit</a></li>
+    <li><button type="button" class="snow-toggle" id="snow-toggle" title="Activer/désactiver la neige">❄️ Neige</button></li>
+  </ul>
+  <div class="hamburger" id="hamburger" aria-label="Menu" role="button" tabindex="0">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="canvas-bg"></canvas>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🎄 Édition d'hiver • Développeur Web & Créateur de Jeux HTML5</div>
+    <h1 class="hero-title">
+      Sites modernes.<br>
+      <span class="accent-cyan">Jeux HTML5</span> sur&nbsp;<span class="accent-violet">mesure.</span>
+    </h1>
+    <p class="hero-sub">
+      Je crée des sites web rapides et responsives ainsi que des jeux HTML5 entièrement codés à la main. Code propre, résultats concrets.
+    </p>
+    <div class="hero-actions">
+      <a href="mygame.html" class="btn btn-gold">🎮 Mes jeux (Epic Hub)</a>
+      <a href="#offres" class="btn btn-primary">Voir les offres</a>
+      <a href="#contact" class="btn btn-secondary">Devis gratuit</a>
+    </div>
+  </div>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-text fade-in">
+      <p class="section-eyebrow">À propos</p>
+      <h2 class="section-title">Code&nbsp;fait&nbsp;main.<br>Résultats&nbsp;concrets.</h2>
+      <p style="color:var(--muted); margin-bottom:1.5rem;">
+        Passionné par le web et les jeux vidéo, je développe chaque projet de zéro — pas de templates, pas de page-builders. Du code propre, optimisé et 100&nbsp;% personnalisé.
+      </p>
+      <p style="color:var(--muted);">
+        Que vous ayez besoin d'une landing page percutante, d'un site vitrine professionnel ou d'un mini-jeu HTML5 pour engager votre audience, je livre dans les délais avec une qualité irréprochable.
+      </p>
+      <div class="about-tags">
+        <span class="tag">HTML5</span><span class="tag">CSS3</span><span class="tag">JavaScript</span>
+        <span class="tag">Canvas API</span><span class="tag">SEO</span><span class="tag">Responsive</span>
+        <span class="tag">Performance</span><span class="tag">Accessibilité</span>
+      </div>
+      <div class="about-stats">
+        <div class="stat-item"><div class="stat-number">100%</div><div class="stat-label">Code fait main</div></div>
+        <div class="stat-item"><div class="stat-number">3–14j</div><div class="stat-label">Délai de livraison</div></div>
+        <div class="stat-item"><div class="stat-number">4</div><div class="stat-label">Packs disponibles</div></div>
+      </div>
+    </div>
+    <div class="about-visual fade-in">
+      <div class="about-code-block">
+        <div><span class="kw">const</span> studio = {</div>
+        <div>&nbsp;&nbsp;<span class="fn">name</span>: <span class="str">"DevWeb Studio Game"</span>,</div>
+        <div>&nbsp;&nbsp;<span class="fn">season</span>: <span class="str">"winter-xmas"</span>,</div>
+        <div>&nbsp;&nbsp;<span class="fn">skills</span>: [<span class="str">"HTML5"</span>, <span class="str">"CSS3"</span>, <span class="str">"JavaScript"</span>, <span class="str">"Canvas API"</span>],</div>
+        <div>&nbsp;&nbsp;<span class="fn">handcoded</span>: <span class="kw">true</span>,</div>
+        <div>&nbsp;&nbsp;<span class="fn">launcher</span>: <span class="str">"mygame.html"</span></div>
+        <div>};</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OFFERS -->
+<section id="offres">
+  <div style="text-align:center; max-width:600px; margin:0 auto 3.5rem;">
+    <p class="section-eyebrow">Mes offres</p>
+    <h2 class="section-title">Choisissez votre pack</h2>
+    <p class="section-lead" style="margin:0 auto;">Du site vitrine au jeu HTML5 complet, un pack adapté à chaque projet et chaque budget.</p>
+  </div>
+  <div class="offers-grid">
+    <div class="offer-card fade-in" style="--accent-color:#22c55e;">
+      <div class="offer-badge" style="background:#22c55e;">Starter</div>
+      <div class="offer-name">🟢 Pack Starter</div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.6rem;">Site vitrine simple</div>
+      <div class="offer-price">199 €<span> TTC</span></div>
+      <div class="offer-delay">⏱ Délai : 3 à 5 jours</div>
+      <ul class="offer-features">
+        <li>1 page (landing page ou site simple)</li>
+        <li>Design moderne et responsive</li>
+        <li>Formulaire de contact</li>
+        <li>Mise en ligne basique</li>
+        <li>Code 100&nbsp;% personnalisé</li>
+      </ul>
+      <a href="#contact" class="offer-btn">Choisir ce pack</a>
+      <p class="offer-ideal">👉 Idéal pour artisans, projets perso, petites activités.</p>
+    </div>
+    <div class="offer-card fade-in" style="--accent-color:#3b82f6;">
+      <div class="offer-badge" style="background:#3b82f6;">Business</div>
+      <div class="offer-name">🔵 Pack Business</div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.6rem;">Site professionnel</div>
+      <div class="offer-price">399 €<span> TTC</span></div>
+      <div class="offer-delay">⏱ Délai : 5 à 8 jours</div>
+      <ul class="offer-features">
+        <li>Site 3 à 5 pages</li>
+        <li>Design personnalisé</li>
+        <li>Optimisation mobile complète</li>
+        <li>SEO de base (Google)</li>
+        <li>Formulaire de contact + Google Maps</li>
+      </ul>
+      <a href="#contact" class="offer-btn">Choisir ce pack</a>
+      <p class="offer-ideal">👉 Idéal pour entreprises, freelances, associations.</p>
+    </div>
+    <div class="offer-card fade-in" style="--accent-color:#ef4444;">
+      <div class="offer-badge" style="background:#ef4444;">Pro</div>
+      <div class="offer-name">🔴 Pack Pro</div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.6rem;">Site complet avancé</div>
+      <div class="offer-price">699 €<span> TTC</span></div>
+      <div class="offer-delay">⏱ Délai : 7 à 14 jours</div>
+      <ul class="offer-features">
+        <li>Site complet sur mesure</li>
+        <li>Design moderne avec animations</li>
+        <li>SEO optimisé</li>
+        <li>Fonctionnalités avancées (API, outils…)</li>
+        <li>1 mois de maintenance inclus</li>
+      </ul>
+      <a href="#contact" class="offer-btn">Choisir ce pack</a>
+      <p class="offer-ideal">👉 Idéal pour projets sérieux ou entreprises établies.</p>
+    </div>
+    <div class="offer-card fade-in" style="--accent-color:#8B5CF6;">
+      <div class="offer-badge" style="background:#8B5CF6;">Jeu HTML5</div>
+      <div class="offer-name">🎮 Pack Jeu HTML5</div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.6rem;">Jeu sur mesure</div>
+      <div class="offer-price">dès 100 €<span> TTC</span></div>
+      <div class="offer-delay">⏱ Délai : 2 à 10 jours selon complexité</div>
+      <ul class="offer-features">
+        <li>Gameplay personnalisé</li>
+        <li>Interface utilisateur soignée</li>
+        <li>Score / menu / système de base</li>
+        <li>Export web (jouable sur navigateur)</li>
+      </ul>
+      <a href="mygame.html" class="offer-btn">Voir la démo (Mes jeux)</a>
+      <p class="offer-ideal">👉 Idéal pour sites web, marketing ou projets ludiques.</p>
+    </div>
+  </div>
+</section>
+
+<!-- OPTIONS -->
+<section id="options">
+  <div class="options-wrap">
+    <p class="section-eyebrow">Options supplémentaires</p>
+    <h2 class="section-title">Personnalisez votre projet</h2>
+    <p class="section-lead">Ajoutez des fonctionnalités à la carte à n'importe quel pack.</p>
+    <div class="options-list fade-in">
+      <div class="option-row"><div>📄 Page supplémentaire</div><div class="option-price">+50 €</div><div class="option-delay">+1 à 2 jours</div></div>
+      <div class="option-row"><div>🔍 SEO avancé</div><div class="option-price">+100 €</div><div class="option-delay">+1 à 3 jours</div></div>
+      <div class="option-row"><div>🔧 Maintenance mensuelle</div><div class="option-price">30 € / mois</div><div class="option-delay">En continu</div></div>
+      <div class="option-row"><div>⚡ Fonctionnalité spéciale</div><div class="option-price">Sur devis</div><div class="option-delay">Variable</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div style="text-align:center; max-width:600px; margin:0 auto 3.5rem;">
+    <p class="section-eyebrow">Comment ça marche</p>
+    <h2 class="section-title">4 étapes, zéro stress</h2>
+  </div>
+  <div class="process-grid">
+    <div class="process-step fade-in"><div class="process-icon">📋</div><div class="process-num">ÉTAPE 01</div><div class="process-title">Brief</div><p class="process-desc">Vous m'expliquez votre projet et vos objectifs.</p></div>
+    <div class="process-step fade-in"><div class="process-icon">💡</div><div class="process-num">ÉTAPE 02</div><div class="process-title">Devis</div><p class="process-desc">Devis gratuit et détaillé sous 24 h.</p></div>
+    <div class="process-step fade-in"><div class="process-icon">⚙️</div><div class="process-num">ÉTAPE 03</div><div class="process-title">Développement</div><p class="process-desc">Code fait main, propre et dans les délais.</p></div>
+    <div class="process-step fade-in"><div class="process-icon">🚀</div><div class="process-num">ÉTAPE 04</div><div class="process-title">Livraison</div><p class="process-desc">Mise en ligne, sources et support.</p></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="fade-in">
+      <p class="section-eyebrow">Contact</p>
+      <h2 class="section-title">Parlons de votre projet&nbsp;🎄</h2>
+      <p style="color:var(--muted); margin-bottom:2.5rem;">Remplissez le formulaire et je vous réponds sous 24 h.</p>
+      <div class="contact-info-item"><div class="contact-icon">⚡</div><div><div class="contact-info-title">Réponse garantie</div><div class="contact-info-val">Sous 24 h ouvrées</div></div></div>
+      <div class="contact-info-item"><div class="contact-icon">✅</div><div><div class="contact-info-title">Devis</div><div class="contact-info-val">Gratuit et sans engagement</div></div></div>
+      <div class="contact-info-item"><div class="contact-icon">🛡️</div><div><div class="contact-info-title">Code 100&nbsp;%</div><div class="contact-info-val">Fait main, propre, optimisé</div></div></div>
+    </div>
+    <div class="fade-in">
+      <div style="background:var(--bg3); border:1px solid rgba(255,255,255,0.07); border-radius:16px; padding:2rem;">
+        <div class="form-row">
+          <div class="form-group"><label for="f-name">Prénom *</label><input type="text" id="f-name" class="form-control" placeholder="Jean" required /></div>
+          <div class="form-group"><label for="f-lastname">Nom *</label><input type="text" id="f-lastname" class="form-control" placeholder="Dupont" required /></div>
+        </div>
+        <div class="form-group"><label for="f-email">Email *</label><input type="email" id="f-email" class="form-control" placeholder="jean@exemple.fr" required /></div>
+        <div class="form-group">
+          <label for="f-pack">Pack souhaité</label>
+          <select id="f-pack" class="form-control">
+            <option value="">-- Sélectionnez un pack --</option>
+            <option>🟢 Pack Starter – 199 €</option>
+            <option>🔵 Pack Business – 399 €</option>
+            <option>🔴 Pack Pro – 699 €</option>
+            <option>🎮 Pack Jeu HTML5 – à partir de 100 €</option>
+          </select>
+        </div>
+        <div class="form-group"><label for="f-msg">Décrivez votre projet *</label><textarea id="f-msg" class="form-control" required></textarea></div>
+        <button class="form-submit" id="form-submit" type="button">📩 Envoyer ma demande</button>
+        <div id="form-msg"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Dev<span>Web</span>Studio Game 🎄</div>
+  <div class="footer-copy">© 2026 DevWeb Studio Game — Joyeuses fêtes</div>
+  <div style="font-size:0.78rem;color:var(--muted);">Code fait main avec ❤️</div>
+</footer>
+
+<script>
+(function() {
+  const canvas = document.getElementById('canvas-bg');
+  const ctx = canvas.getContext('2d');
+  let W, H, cols, drops;
+  const chars = 'DEVWEBSTUDIOGAME01010110<>{}[]();=>HTMLCSSJS'.split('');
+  function init() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    cols = Math.floor(W / 18);
+    drops = Array.from({ length: cols }, () => Math.random() * -H / 18);
+  }
+  function draw() {
+    ctx.fillStyle = 'rgba(10,11,20,0.045)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.font = '13px Courier New';
+    for (let i = 0; i < cols; i++) {
+      const ch = chars[Math.floor(Math.random() * chars.length)];
+      const x = i * 18, y = drops[i] * 18;
+      ctx.fillStyle = y / H < 0.3 ? '#8B5CF6' : '#00E5FF';
+      ctx.fillText(ch, x, y);
+      if (y > H && Math.random() > 0.975) drops[i] = 0;
+      drops[i] += 0.4;
+    }
+  }
+  init(); setInterval(draw, 55); window.addEventListener('resize', init);
+})();
+
+/* ── NEIGE NOËL ── */
+(function() {
+  const c = document.getElementById('snow-canvas');
+  const ctx = c.getContext('2d');
+  let flakes = [];
+  function resize() { c.width = innerWidth; c.height = innerHeight; }
+  function seed() {
+    flakes = Array.from({ length: 55 }, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height,
+      r: 1.2 + Math.random() * 2.4, vy: 0.6 + Math.random() * 1.1, vx: -0.3 + Math.random() * 0.6
+    }));
+  }
+  function step() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.fillStyle = 'rgba(240,244,255,0.85)';
+    for (const f of flakes) {
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+      f.y += f.vy; f.x += f.vx;
+      if (f.y > c.height) { f.y = -5; f.x = Math.random() * c.width; }
+    }
+    requestAnimationFrame(step);
+  }
+  resize(); seed(); step();
+  addEventListener('resize', () => { resize(); seed(); });
+  const toggle = document.getElementById('snow-toggle');
+  toggle.addEventListener('click', () => {
+    document.body.classList.toggle('no-snow');
+    toggle.textContent = document.body.classList.contains('no-snow') ? '❄️ Off' : '❄️ Neige';
+  });
+})();
+
+const ham = document.getElementById('hamburger');
+const navLinks = document.getElementById('nav-links');
+ham.addEventListener('click', () => { ham.classList.toggle('open'); navLinks.classList.toggle('open'); });
+navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { ham.classList.remove('open'); navLinks.classList.remove('open'); }));
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+emailjs.init({ publicKey: 'D7YNCSnm-vcNgh095' });
+document.getElementById('form-submit').addEventListener('click', function() {
+  const name = document.getElementById('f-name').value.trim();
+  const lname = document.getElementById('f-lastname').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const pack = document.getElementById('f-pack').value.trim();
+  const msg = document.getElementById('f-msg').value.trim();
+  const fmsg = document.getElementById('form-msg');
+  if (!name || !lname || !email || !msg) {
+    fmsg.className = 'error'; fmsg.style.display = 'block';
+    fmsg.textContent = '⚠️ Merci de remplir tous les champs obligatoires.'; return;
+  }
+  emailjs.send('service_8nkszw9', 'template_uicuouk', {
+    from_name: name + ' ' + lname, from_email: email, pack: pack || 'Non précisé', message: msg, to_email: 'devweb.studiogame@gmail.com'
+  }).then(() => {
+    fmsg.className = 'success'; fmsg.style.display = 'block';
+    fmsg.textContent = '✅ Message envoyé ! Je vous réponds dans les 24 h.';
+  }).catch(() => {
+    fmsg.className = 'error'; fmsg.style.display = 'block';
+    fmsg.textContent = '❌ Erreur lors de l\'envoi.';
+  });
+});
+</script>
+</body>
+</html>
